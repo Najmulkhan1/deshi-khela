@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>নকশি কাঁথা</title>
+<style>
+:root { --par:#8C1A2B; --deep:#5E1220; --ink:#2B2529; --cloth:#ECEBE4; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--deep); color:var(--ink);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; background:var(--cloth); }
+#c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+button:focus-visible { outline:3px solid #23407F; outline-offset:2px; }
+h1,h2,p { margin:0; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; pointer-events:none; }
+.screen > * { pointer-events:auto; }
+[hidden] { display:none !important; }
+
+/* The sari border along the top of the cloth. */
+.par { flex:none; background:var(--par); color:#F7EFE2; border-bottom:2px dashed #E7B84C; box-shadow:0 5px 0 var(--par); }
+#menu .par { padding:14px 18px 10px; display:flex; align-items:center; justify-content:space-between; }
+#menu h1 { font-size:36px; line-height:1.35; }
+.icon { width:48px; height:48px; display:grid; place-items:center; flex:none; }
+.icon svg { width:26px; height:26px; }
+#how { flex:none; padding:16px 18px 6px; font-size:16px; line-height:1.5; }
+#grid { flex:1; min-height:0; overflow-y:auto; touch-action:pan-y; display:grid; grid-template-columns:repeat(3,1fr); align-content:start; gap:6px 8px; padding:4px 12px 20px; }
+.patch { padding:0 0 4px; text-align:center; }
+.patch canvas { width:100%; aspect-ratio:1; display:block; }
+.patch b { display:block; font-size:16px; line-height:1.5; }
+.patch:disabled { cursor:default; color:rgba(43,37,41,.62); }
+.stars { display:flex; justify-content:center; gap:3px; height:18px; }
+.stars svg { width:16px; height:16px; }
+
+#play { justify-content:space-between; }
+#play > * { pointer-events:auto; }
+#bar { display:flex; align-items:center; height:56px; padding:0 4px; }
+#bar h2 { flex:1; text-align:center; font-size:24px; }
+#desk { padding:0 14px 14px; pointer-events:none; }
+#desk button { pointer-events:auto; }
+#msg { min-height:52px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:17px; line-height:1.45; }
+#spools { display:flex; gap:8px; }
+.spool { flex:1; min-width:0; min-height:58px; padding:8px 8px 6px; border-bottom:3px solid transparent; }
+.spool[aria-pressed=true] { border-color:currentColor; }
+.spool i { display:block; height:9px; border-radius:5px; background:rgba(60,50,40,.14); overflow:hidden; }
+.spool i u { display:block; height:100%; border-radius:5px; background:repeating-linear-gradient(115deg,currentColor 0 5px,color-mix(in srgb,currentColor 65%,white) 5px 7px); transition:width .18s; }
+.spool span { display:block; font-size:15px; line-height:1.5; margin-top:4px; color:var(--ink); white-space:nowrap; }
+#under { text-align:center; font-size:16px; padding:8px 0; line-height:1.5; }
+.row { display:flex; gap:10px; }
+.btn { flex:1; min-height:52px; border-radius:4px; background:#fff; border:1.500px solid var(--par); color:var(--par); font-size:18px; font-weight:700; }
+.btn.main { background:var(--par); color:#FFF6EA; }
+.btn:disabled { opacity:.45; cursor:default; }
+.btn:not(:disabled):active { transform:translateY(2px); }
+
+#result { justify-content:flex-end; }
+#result > div { background:var(--par); color:#F7EFE2; border-top:2px dashed #E7B84C; box-shadow:0 -5px 0 var(--par); padding:14px 16px 18px; text-align:center; animation:up .35s ease-out; }
+#result h2 { font-size:26px; line-height:1.4; }
+#result p { font-size:17px; line-height:1.5; margin-bottom:12px; }
+#result .stars { height:44px; gap:10px; margin:4px 0; }
+#result .stars svg { width:40px; height:40px; }
+#result .btn { background:transparent; border-color:#F7EFE2; color:#F7EFE2; }
+#result .btn.main { background:#F7EFE2; color:var(--par); }
+@keyframes up { from { transform:translateY(100%); } }
+@media (prefers-reduced-motion:reduce) { #result > div { animation:none; } }
+@media (max-height:640px) { #msg { min-height:46px; font-size:16px; } #under { padding:4px 0; } #desk { padding-bottom:8px; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="কাঁথার কাপড়"></canvas>
+  <div id="menu" class="screen">
+    <div class="par"><h1>নকশি কাঁথা</h1><button class="icon" data-sound></button></div>
+    <p id="how">সুই একবার কাপড়ের উপর দিয়ে, একবার নিচ দিয়ে যায়। নিচে যত কম সুতা, তত ভালো হাত।</p>
+    <div id="grid"></div>
+  </div>
+  <div id="play" class="screen" hidden>
+    <div id="bar">
+      <button class="icon" id="homeBtn" aria-label="কাঁথায় ফিরুন"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#2B2529" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2 id="title"></h2>
+      <button class="icon" data-sound></button>
+    </div>
+    <div id="desk">
+      <div id="msg" role="status"></div>
+      <div id="spools"></div>
+      <div id="under"></div>
+      <div class="row"><button class="btn" id="resetBtn">নতুন করে</button><button class="btn" id="hintBtn">দেখিয়ে দিন</button><button class="btn main" id="undoBtn">ফোঁড় খুলুন</button></div>
+    </div>
+  </div>
+  <div id="result" class="screen" hidden>
+    <div><h2 id="resTitle"></h2><div class="stars" id="resStars"></div><p id="resText"></p>
+      <div class="row"><button class="btn" id="quiltBtn">কাঁথা</button><button class="btn" id="againBtn">আবার</button><button class="btn main" id="nextBtn">পরের নকশা</button></div></div>
+  </div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>দেশি খেলা</title>
+<meta name="claude:search" content="A Bengali arcade of ten small browser games (deshi khela): tea stall, kite fighting, marbles, boat race, kabaddi (ha-du-du), nakshi kantha stitching, cast-net fishing, rickshaw driving, mango stealing and danguli. Pick an illustrated card to play full screen, on a phone or a computer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Serif+Bengali:wght@800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12303A;--ink:#FFF6DC;--gold:#F6B21B;--pink:#DB1F5E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 "Noto Sans Bengali","Nirmala UI",sans-serif}
+[hidden]{display:none!important}
+header{border-bottom:6px solid var(--gold);background:var(--pink);padding:18px 16px 14px}
+header>*,main{max-width:1240px;margin-inline:auto}
+header>*{max-width:1208px}
+h1{margin-block:0;font:800 clamp(38px,8vw,52px)/1.35 "Noto Serif Bengali","Nirmala UI",serif}
+header p{margin-block:0;font-size:17px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:14px;padding:16px}
+@media(min-width:900px){main{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding-block:24px}}
+main a{display:flex;flex-direction:column;overflow:hidden;border-radius:12px;color:inherit;text-decoration:none;background:#1D4552}
+main img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+main b{padding:8px 12px 0;font-size:20px;line-height:1.45}
+main span{padding:0 12px 12px;font-size:15px;line-height:1.45;color:#D3E0DC}
+main a:hover{background:#28596A}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#play div{display:flex;align-items:center;gap:8px;height:44px;flex:none;background:#0B2028}
+#home{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border:0;background:none;color:var(--gold);font:inherit;font-weight:600;cursor:pointer}
+#name{margin-left:auto;padding-right:14px;font-weight:600}
+iframe{flex:1;width:100%;border:0;display:block}
+</style>
+</head>
+<body>
+<div id="hub">
+  <header><h1>দেশি খেলা</h1><p>দশটা খেলা এক জায়গায়। যেটা মন চায়, চাপ দাও।</p></header>
+  <main id="list"></main>
+</div>
+<div id="play" hidden>
+  <div><button id="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>সব খেলা</button><span id="name"></span></div>
+</div>
+<script>
+{
+  const GAMES = [
+    ['riksha', 'রিকশা মামা', 'রিকশা চালিয়ে যাত্রী পৌঁছে দাও'],
+    ['bhokatta', 'ভোকাট্টা', 'সুতায় সুতা লাগিয়ে ঘুড়ি কাটো'],
+    ['tongdokan', 'টং দোকান', 'খদ্দের রাগার আগে চা-বিস্কুট দাও'],
+    ['danguli', 'ডাংগুলি', 'গুলি তোলো, দূরে পাঠাও'],
+    ['baich', 'নৌকা বাইচ', 'ঢোলের তালে বৈঠা মারো'],
+    ['aamchuri', 'আম চুরি', 'মালির আলো এড়িয়ে আম পাড়ো'],
+    ['hadudu', 'হা-ডু-ডু', 'এক দমে ছুঁয়ে ঘরে ফেরো'],
+    ['khyapla', 'খ্যাপলা জাল', 'মাছ ঘিরে জাল ফেলো'],
+    ['marbel', 'মার্বেল', 'দাগের ভেতরের মার্বেল বের করো'],
+    ['nakshi', 'নকশি কাঁথা', 'কম সুতায় নকশা সেলাই করো'],
+  ];
+  const $ = id => document.getElementById(id);
+  let frame = null, at = 0;
+  $('list').innerHTML = GAMES.map(([id, n, d]) => `<a href="#${id}"><img src="thumbs/${id}.jpg" alt=""><b>${n}</b><span>${d}</span></a>`).join('');
+
+  // The hash names the open game, so the phone's back button returns to the list.
+  const route = () => {
+    const g = GAMES.find(x => x[0] === location.hash.slice(1));
+    if (frame) { frame.remove(); frame = null; } else at = scrollY;
+    $('hub').hidden = !!g; $('play').hidden = !g;
+    document.title = g ? g[1] : 'দেশি খেলা';
+    if (!g) return scrollTo(0, at);
+    $('name').textContent = g[1];
+    frame = document.createElement('iframe');
+    frame.title = g[1]; frame.allow = 'autoplay; vibrate'; frame.src = g[0] + '/index.html';
+    frame.onload = () => frame && frame.focus();
+    $('play').append(frame);
+  };
+  $('home').onclick = () => { location.hash = ''; };
+  addEventListener('hashchange', route);
+  route();
+}
+</script>
+</body>
+</html>

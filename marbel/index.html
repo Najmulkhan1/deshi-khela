@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>মার্বেল</title>
+<style>
+:root { --bottle:#12332E; --milk:#F7F0E0; --clay:#C58A5A; --gold:#E8B23A; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--bottle); color:var(--bottle);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid var(--milk); outline-offset:2px; }
+#pauseBtn { position:absolute; right:8px; top:8px; width:48px; height:48px; border:0; background:none; padding:12px; }
+#pauseBtn svg { width:100%; height:100%; display:block; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; }
+#menu { padding:4% 20px 20px; justify-content:space-between; gap:8px; }
+h1,h2 { margin:0; font-weight:700; line-height:1.35; }
+h1 { font-size:56px; }
+h2 { font-size:28px; }
+p { margin:4px 0 0; font-size:17px; line-height:1.55; }
+#levels { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 0; }
+.lv { border:0; background:none; padding:2px 0; display:flex; flex-direction:column; align-items:center; min-height:62px; }
+.lv i { width:46px; height:46px; border-radius:50%; background-size:100%; display:grid; place-items:center; font-style:normal; font-weight:700; font-size:17px; line-height:1; }
+.lv i u { width:28px; height:28px; border-radius:50%; background:var(--milk); display:grid; place-items:center; text-decoration:none; }
+.lv:disabled u { background:none; }
+.lv:disabled { cursor:default; }
+.lv:disabled i { background:#A66F44; box-shadow:inset 0 3px 4px rgba(60,30,12,.45); color:#52301A; }
+.dots { display:flex; gap:4px; height:9px; margin-top:4px; }
+.dots b { width:8px; height:8px; border-radius:50%; border:1.5px solid var(--bottle); }
+.dots b.on { background:var(--milk); }
+.actions { display:flex; gap:10px; margin-top:18px; }
+#menu .actions { margin-top:0; }
+.btn { flex:1; min-height:54px; padding:8px 12px; border:0; border-radius:27px; font-size:18px; font-weight:700; background:#fff; box-shadow:inset 0 0 0 2px var(--bottle); }
+.btn.main { background:var(--bottle); color:var(--milk); flex:1.7; }
+.btn:active { transform:translateY(2px); }
+.dim { background:rgba(18,51,46,.6); justify-content:center; padding:20px; }
+.card { width:100%; max-width:400px; margin:0 auto; background:var(--milk); border-radius:22px; padding:24px 20px 20px; }
+#rStars { display:flex; gap:10px; margin:14px 0 4px; }
+#rStars span { width:62px; height:62px; border-radius:50%; background-size:100%; }
+#rStars span.off { background:#DDD0B6; box-shadow:inset 0 4px 5px rgba(60,30,12,.28); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="মার্বেল খেলার উঠান"></canvas>
+  <button id="pauseBtn" aria-label="থামান" hidden><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke="#12332E" stroke-width="5" stroke-linecap="round"/></svg></button>
+  <div id="menu" class="screen">
+    <div><h1>মার্বেল</h1><p>গোল দাগের ভেতরের সব মার্বেল মেরে বের করুন।</p></div>
+    <div id="levels"></div>
+    <div class="actions"><button class="btn" data-sound></button><button class="btn main" id="playBtn"></button></div>
+  </div>
+  <div id="paused" class="screen dim" hidden>
+    <div class="card"><h2>খেলা থেমে আছে</h2>
+      <div class="actions"><button class="btn" id="quitBtn">মেনু</button><button class="btn" data-sound></button></div>
+      <div class="actions"><button class="btn" id="retryBtn">আবার</button><button class="btn main" id="resumeBtn">চালিয়ে যান</button></div></div>
+  </div>
+  <div id="result" class="screen dim" hidden>
+    <div class="card"><h2 id="resTitle"></h2><div id="rStars"></div><p id="resText"></p>
+      <div class="actions"><button class="btn" id="homeBtn">মেনু</button><button class="btn" id="againBtn">আবার</button><button class="btn main" id="nextBtn">পরেরটা</button></div></div>
+  </div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
