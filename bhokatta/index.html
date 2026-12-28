@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ভোকাট্টা</title>
+<style>
+:root { --night:#2B1838; --paper:#FFF6E3; --pink:#C4154F; --gold:#F2A93B; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--night); color:var(--night);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+#pauseBtn { position:absolute; right:8px; top:8px; width:48px; height:48px; border:0; background:none; padding:10px; }
+#pauseBtn svg { width:100%; height:100%; display:block; }
+.overlay { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:20px; }
+.overlay.dim { background:rgba(43,24,56,.72); justify-content:center; }
+.sheet { width:100%; max-width:420px; margin:0 auto; background:var(--paper); padding:22px 20px 20px; }
+h1,h2 { margin:0; font-family:"Noto Serif Bengali","Nirmala UI",serif; font-weight:700; line-height:1.35; }
+#menu { justify-content:space-between; padding-top:13%; }
+#menu h1 { font-size:64px; color:var(--night); text-align:center; }
+h2 { font-size:29px; color:var(--pink); }
+p { margin:6px 0 0; font-size:17px; line-height:1.55; }
+.actions { display:flex; gap:10px; margin-top:18px; }
+.btn { flex:1; min-height:54px; padding:8px 12px; border:2px solid var(--night); border-radius:4px; font-size:18px; font-weight:700; background:transparent; }
+.btn.main { background:var(--pink); border-color:var(--pink); color:#fff; flex:1.7; }
+.btn:active, .up:active { transform:translateY(2px); }
+.up { display:flex; align-items:center; gap:14px; width:100%; min-height:78px; margin-top:10px; padding:10px 14px; text-align:left; background:#fff; border:2px solid var(--night); border-radius:4px; }
+.up svg { flex:none; width:44px; height:44px; }
+.up b { display:block; font-size:19px; line-height:1.4; }
+.up span span { display:block; font-size:15.5px; line-height:1.45; }
+dl { display:grid; grid-template-columns:1fr auto; margin:14px 0 0; font-size:18px; }
+dt,dd { margin:0; padding:7px 0; border-bottom:1px solid rgba(43,24,56,.2); }
+dd { text-align:right; font-weight:700; }
+.total { font-size:23px; font-weight:700; border-bottom:0; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="ঘুড়ি কাটাকাটির খেলা"></canvas>
+  <button id="pauseBtn" aria-label="থামান" hidden><svg viewBox="0 0 28 28"><path d="M9 5v18M19 5v18" stroke="#2B1838" stroke-width="9"/><path d="M9 5v18M19 5v18" stroke="#FFF6E3" stroke-width="5"/></svg></button>
+  <div id="menu" class="overlay">
+    <h1>ভোকাট্টা</h1>
+    <div class="sheet">
+      <p style="margin:0">সাকরাইনের বিকেল, পুরান ঢাকার ছাদ। সুতায় সুতা লাগিয়ে সবার ঘুড়ি কেটে দিন।</p>
+      <p id="bestLine" hidden></p>
+      <div class="actions"><button class="btn" data-sound></button><button class="btn main" id="playBtn">ঘুড়ি ওড়ান</button></div>
+    </div>
+  </div>
+  <div id="paused" class="overlay dim" hidden>
+    <div class="sheet"><h2>খেলা থেমে আছে</h2>
+      <p>লাল সুতা মানে টান আসছে, সরে যান। টান শেষে সুতা ঢিলা হলে তখনই কাটুন।</p>
+      <div class="actions"><button class="btn" id="quitBtn">মেনু</button><button class="btn" data-sound></button></div>
+      <div class="actions"><button class="btn main" id="resumeBtn">আবার শুরু</button></div></div>
+  </div>
+  <div id="shop" class="overlay dim" hidden>
+    <div class="sheet"><h2 id="shopTitle"></h2><p>পরের দফার আগে একটা জিনিস বেছে নিন।</p><div id="ups"></div></div>
+  </div>
+  <div id="result" class="overlay dim" hidden>
+    <div class="sheet"><h2 id="resTitle"></h2><p id="resText"></p>
+      <dl><dt>দফা</dt><dd id="rRound"></dd><dt>ঘুড়ি কেটেছেন</dt><dd id="rCuts"></dd><dt>কাটা ঘুড়ি ধরেছেন</dt><dd id="rCatch"></dd><dt class="total">স্কোর</dt><dd class="total" id="rScore"></dd></dl>
+      <div class="actions"><button class="btn" id="homeBtn">মেনু</button><button class="btn main" id="againBtn">আবার খেলুন</button></div></div>
+  </div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

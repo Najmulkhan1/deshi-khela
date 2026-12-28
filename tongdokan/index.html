@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>টং দোকান</title>
+<style>
+:root { --ink:#2B1D16; --paper:#FFF4DC; --red:#C8402F; --teal:#1F6F64; --yellow:#F2B632; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--ink);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; }
+canvas { display:block; width:100%; height:100%; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+#pauseBtn { position:absolute; right:2%; top:8px; width:48px; height:48px; border:0; background:none; padding:6px; }
+#pauseBtn svg { width:100%; height:100%; display:block; }
+.overlay { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:16px; }
+.overlay.dim { background:rgba(43,29,22,.62); justify-content:center; }
+.panel { width:100%; max-width:420px; margin:0 auto; background:var(--paper); border:3px solid var(--ink); border-radius:14px; padding:20px; }
+h1,h2 { margin:0; font-weight:700; line-height:1.35; }
+h1 { font-size:42px; color:var(--red); }
+h2 { font-size:28px; }
+p { margin:4px 0 0; font-size:17px; line-height:1.55; }
+.actions { display:flex; gap:10px; margin-top:18px; }
+.btn { flex:1; min-height:54px; padding:8px 14px; border:3px solid var(--ink); border-radius:10px; font-size:19px; font-weight:700; background:#fff; }
+.btn.main { background:var(--yellow); flex:2; }
+.btn:active { transform:translateY(2px); }
+dl { display:grid; grid-template-columns:1fr auto; margin:14px 0 0; font-size:18px; }
+dt,dd { margin:0; padding:7px 0; border-bottom:1px solid rgba(43,29,22,.18); }
+dd { text-align:right; font-weight:700; }
+.total { font-size:23px; font-weight:700; border-bottom:0; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="টং দোকান গেম"></canvas>
+  <button id="pauseBtn" aria-label="থামান" hidden>
+    <svg viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#FFF4DC" stroke="#2B1D16" stroke-width="2.5"/><path d="M13 11v14M23 11v14" stroke="#2B1D16" stroke-width="4.5" stroke-linecap="round"/></svg>
+  </button>
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>টং দোকান</h1>
+      <p>খদ্দের রেগে যাওয়ার আগে চা-বিস্কুট দিন। তিনজন ফিরে গেলে দোকান বন্ধ।</p>
+      <p id="bestLine" hidden></p>
+      <div class="actions">
+        <button class="btn" data-sound></button>
+        <button class="btn main" id="playBtn">দোকান খুলুন</button>
+      </div>
+    </div>
+  </div>
+  <div id="paused" class="overlay dim" hidden>
+    <div class="panel">
+      <h2>একটু বিরতি</h2>
+      <div class="actions"><button class="btn" id="quitBtn">মেনু</button><button class="btn" data-sound></button></div>
+      <div class="actions"><button class="btn main" id="resumeBtn">আবার শুরু</button></div>
+    </div>
+  </div>
+  <div id="result" class="overlay dim" hidden>
+    <div class="panel">
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <dl>
+        <dt>খুশি খদ্দের</dt><dd id="rServed"></dd>
+        <dt>ফিরে গেছে</dt><dd id="rLost"></dd>
+        <dt>বকশিশ</dt><dd id="rTips"></dd>
+        <dt class="total">মোট আয়</dt><dd class="total" id="rMoney"></dd>
+      </dl>
+      <div class="actions"><button class="btn" id="homeBtn">মেনু</button><button class="btn main" id="againBtn">আবার খেলুন</button></div>
+    </div>
+  </div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>আম চুরি</title>
+<style>
+:root { --night:#101C2C; --night2:#1D3148; --cream:#F4EBD3; --mango:#F2A12E; --red:#DD5A32; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--night); color:var(--cream); font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; touch-action:none; }
+h1,h2,p { margin:0; }
+[hidden] { display:none !important; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+svg { display:block; }
+#hud { position:absolute; inset:0; pointer-events:none; }
+#bar { display:flex; align-items:center; gap:12px; height:52px; padding:0 8px 0 4px; font-size:21px; font-weight:700; text-shadow:0 1px 3px var(--night); }
+.icon { width:48px; height:48px; display:grid; place-items:center; pointer-events:auto; }
+.icon svg { width:24px; height:24px; }
+#lv,#count { white-space:nowrap; }
+#count { display:flex; align-items:center; gap:6px; }
+#lives { display:flex; gap:5px; margin-left:auto; padding-right:6px; }
+#lives svg { width:21px; height:21px; fill:#F0603C; stroke:var(--cream); stroke-width:2; }
+#lives svg.gone { fill:none; opacity:.5; }
+#hint { margin:0 10px; padding:7px 14px; text-align:center; font-size:16px; line-height:1.4; background:var(--night); border-radius:8px; }
+#stone { position:absolute; right:14px; bottom:14px; width:76px; height:76px; border-radius:50%; background:var(--night); border:3px solid var(--cream); pointer-events:auto; font-weight:700; font-size:16px; line-height:1.15; touch-action:none; }
+#stone:active { background:var(--night2); }
+#stone.none { opacity:.4; }
+#stone b { display:block; font-size:20px; }
+#home { position:absolute; left:14px; bottom:14px; height:58px; padding:0 22px; border-radius:10px; background:var(--mango); color:var(--night); font-weight:700; font-size:19px; pointer-events:auto; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; }
+.sheet { background:var(--night); padding:22px 20px 20px; border-radius:18px 18px 0 0; }
+.sheet h2 { font-size:29px; line-height:1.4; }
+.sheet p { font-size:17px; line-height:1.55; color:#C6CFD6; }
+.dim { background:rgba(8,15,26,.55); }
+h1 { font-family:"Noto Serif Bengali","Noto Sans Bengali","Nirmala UI",serif; font-weight:800; font-size:62px; line-height:1.45; color:var(--mango); }
+.go { display:block; width:100%; min-height:58px; margin-top:16px; border-radius:10px; background:var(--mango); color:var(--night); font-size:21px; font-weight:700; }
+.go:active { background:#FFBC55; }
+.row { display:flex; gap:10px; margin-top:10px; }
+.row button { flex:1; min-height:52px; border-radius:10px; background:var(--night2); font-size:17px; font-weight:600; }
+.row button:active { background:#2B4563; }
+#grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px; }
+#grid button { height:58px; border-radius:10px; background:var(--night2); font-size:20px; font-weight:700; line-height:1.1; }
+#grid button:disabled { opacity:.35; cursor:default; }
+#grid button.now { background:var(--mango); color:var(--night); }
+#grid small { display:flex; justify-content:center; gap:3px; margin-top:4px; height:7px; }
+#grid small i { width:7px; height:7px; border-radius:50%; background:#48617C; }
+#grid small i.on { background:var(--mango); }
+#marks { list-style:none; margin:12px 0 0; padding:0; font-size:18px; }
+#marks li { display:flex; align-items:center; gap:12px; min-height:42px; }
+#marks li canvas { width:30px; height:30px; flex:none; }
+#marks li.no { color:#8595A5; }
+#marks li.no canvas { filter:grayscale(1) brightness(.6); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="আম বাগান"></canvas>
+  <div id="hud" hidden>
+    <div id="bar">
+      <button class="icon" id="pause" aria-label="থামাও"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <span id="lv"></span>
+      <span id="count"><canvas id="mi" width="60" height="60" style="width:26px;height:26px"></canvas><span id="num"></span></span>
+      <span id="lives" role="img"></span>
+    </div>
+    <p id="hint" hidden></p>
+    <button id="home" hidden>বাড়ি চলো</button>
+    <button id="stone"><b id="sn"></b>ঢিল</button>
+  </div>
+  <div class="screen" id="menu">
+    <div class="sheet"><h1>আম চুরি</h1><p>মালি টর্চ নিয়ে ঘুরছে। আলো এড়িয়ে আম পেড়ে রাস্তায় ফিরে এসো।</p>
+      <button class="go" id="play"></button>
+      <div class="row"><button id="levels">সব রাত</button><button class="mute"></button></div></div>
+  </div>
+  <div class="screen dim" id="pick" hidden><div class="sheet"><h2>কোন রাতে যাবে?</h2><div id="grid"></div><div class="row"><button id="back">ফিরে যাও</button></div></div></div>
+  <div class="screen dim" id="paused" hidden><div class="sheet"><h2>খেলা থেমে আছে</h2><button class="go" id="resume">আবার চালাও</button><div class="row"><button id="again">শুরু থেকে</button><button class="mute"></button><button id="quit">মেনু</button></div></div></div>
+  <div class="screen dim" id="end" hidden><div class="sheet"><h2 id="et"></h2><p id="ep"></p><ul id="marks"></ul><button class="go" id="next"></button><div class="row"><button id="redo">আবার খেলো</button><button id="out">মেনু</button></div></div></div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="main.js"></script>
+</body>
+</html>

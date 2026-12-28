@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>খ্যাপলা জাল</title>
+<style>
+:root { --tar:#1D1A17; --plank:#2B2621; --cream:#F3EAD3; --turmeric:#E9A820; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--tar); color:var(--cream);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; touch-action:none; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid var(--turmeric); outline-offset:3px; }
+h1,h2,p { margin:0; }
+#pauseBtn { position:absolute; right:4px; top:4px; width:48px; height:48px; border:0; background:none; padding:12px; }
+#pauseBtn svg { width:100%; height:100%; display:block; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; }
+#menu { justify-content:space-between; }
+h1 { padding:34px 22px 0; font-size:62px; line-height:1.15; color:#FBFAEF; text-shadow:0 4px 0 rgba(12,32,28,.45); }
+.dim { background:rgba(12,24,22,.5); }
+/* Panels are the tarred side of the boat with its painted yellow line. */
+.hull { background:repeating-linear-gradient(var(--tar) 0 40px,#110F0D 40px 42px); border-top:4px solid var(--turmeric); padding:16px 18px 20px; }
+.hull h2 { font-size:29px; line-height:1.4; }
+.hull p { font-size:17px; line-height:1.55; }
+.pick { display:flex; align-items:center; margin:0 -12px; }
+.pick > div { flex:1; min-width:0; min-height:138px; text-align:center; }
+.pick button { flex:none; width:48px; height:80px; border:0; background:none; padding:13px; }
+.pick button:disabled { opacity:.25; cursor:default; }
+.pick svg { width:100%; height:100%; display:block; }
+.stars { display:flex; justify-content:center; gap:6px; height:28px; margin:2px 0 4px; }
+.stars svg { width:28px; height:28px; }
+#result .stars { height:46px; margin:4px 0 8px; } #result .stars svg { width:44px; height:44px; }
+#result h2 { text-align:center; }
+#slip { max-width:300px; margin:0 auto; font-size:17px; line-height:1.6; border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+#slip td { padding:1px 0; } #slip td:nth-child(n+2) { text-align:right; }
+#slip tr:last-child td { border-top:2px solid var(--turmeric); padding-top:4px; font-weight:700; font-size:21px; }
+#resText { text-align:center; margin-top:8px; }
+.actions { display:flex; gap:10px; margin-top:14px; }
+.btn { flex:1; min-height:54px; padding:8px 6px; border:2px solid var(--cream); border-radius:6px; font-size:18px; font-weight:700; background:var(--tar); }
+.btn.main { background:var(--turmeric); border-color:var(--turmeric); color:var(--tar); flex:1.7; }
+.btn:disabled { opacity:.5; cursor:default; }
+.btn:not(:disabled):active { transform:translateY(2px); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="নদীর পানি"></canvas>
+  <button id="pauseBtn" aria-label="থামান" hidden><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke="#FBFAEF" stroke-width="5" stroke-linecap="round"/></svg></button>
+  <div id="menu" class="screen">
+    <h1>খ্যাপলা<br>জাল</h1>
+    <div class="hull">
+      <div class="pick">
+        <button id="prevBtn" aria-label="আগের ঘাট"><svg viewBox="0 0 24 48"><path d="M19 6L6 24l13 18" fill="none" stroke="#E9A820" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div><h2 id="pName"></h2><div class="stars" id="pStars"></div><p id="pNote"></p></div>
+        <button id="fwdBtn" aria-label="পরের ঘাট"><svg viewBox="0 0 24 48"><path d="M5 6l13 18L5 42" fill="none" stroke="#E9A820" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="actions"><button class="btn" data-sound></button><button class="btn main" id="playBtn"></button></div>
+    </div>
+  </div>
+  <div id="paused" class="screen dim" hidden>
+    <div class="hull"><h2>খেলা থেমে আছে</h2>
+      <div class="actions"><button class="btn" data-sound></button><button class="btn" id="retryBtn">নতুন করে</button></div>
+      <div class="actions"><button class="btn" id="quitBtn">ঘাটে ফিরুন</button><button class="btn main" id="resumeBtn">চালিয়ে যান</button></div></div>
+  </div>
+  <div id="result" class="screen dim" hidden>
+    <div class="hull"><h2 id="resTitle"></h2><div class="stars" id="resStars"></div><table id="slip"></table><p id="resText"></p>
+      <div class="actions"><button class="btn" id="homeBtn">ঘাটে ফিরুন</button><button class="btn" id="againBtn">আবার</button><button class="btn main" id="nextBtn">পরের ঘাট</button></div></div>
+  </div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

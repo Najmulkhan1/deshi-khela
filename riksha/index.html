@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>রিকশা মামা</title>
+<style>
+:root { --ink:#14313A; --pink:#D81E5B; --green:#0E8A6D; --yellow:#F2B51D; --cream:#F8E9C8; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--cream);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; touch-action:none; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+h1,h2,p { margin:0; }
+[hidden] { display:none !important; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; }
+#menu { justify-content:space-between; padding:0 20px 18px; }
+h1 { padding-top:26px; font-size:56px; line-height:1.3; text-align:center; color:var(--yellow); text-shadow:0 3px 0 var(--pink); }
+#menu p { text-align:center; font-size:17px; line-height:1.5; }
+.dim { background:rgba(10,24,30,.6); }
+.tin { background:var(--ink); border-top:4px solid var(--yellow); padding:18px 20px 20px; }
+.tin h2 { font-size:28px; line-height:1.4; color:var(--yellow); }
+.tin p { font-size:17px; line-height:1.55; }
+.row { display:flex; gap:10px; margin-top:12px; }
+.btn { flex:1; min-height:54px; border:0; border-radius:8px; font-size:20px; font-weight:700; background:var(--green); color:#fff; }
+.btn.go { background:var(--pink); flex:1.6; }
+.btn.line { background:none; border:2px solid var(--cream); color:var(--cream); min-height:48px; font-size:18px; }
+#miniBtn { position:absolute; left:4px; bottom:14px; width:112px; height:112px; border:0; border-radius:50%; background:none; }
+#mapUi { pointer-events:none; } #mapUi .tin { pointer-events:auto; padding-top:10px; min-height:158px; } #mapUi h2 { font-size:24px; } #mapUi p { font-size:15px; min-height:46px; }
+#mapUi .row { margin-top:8px; } #mapUi .btn { font-size:17px; min-height:50px; padding:0 6px; }
+.btn:active { transform:translateY(2px); }
+.sum { display:grid; grid-template-columns:1fr auto; font-size:18px; line-height:1.75; margin-top:6px; }
+.sum b { text-align:right; }
+.sum .line { border-top:2px solid var(--yellow); font-weight:700; }
+.item { display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(248,233,200,.25); }
+.item div { flex:1; min-width:0; }
+.item b { font-size:18px; } .item p { font-size:15px; line-height:1.4; }
+.item i { display:inline-block; width:18px; height:6px; margin:4px 3px 0 0; background:rgba(248,233,200,.25); } .item i.on { background:var(--yellow); }
+.item button { min-width:82px; min-height:48px; border:0; border-radius:8px; font-weight:700; font-size:18px; background:var(--yellow); color:var(--ink); }
+.item button:disabled { background:rgba(248,233,200,.18); color:var(--cream); cursor:default; }
+#pauseBtn { position:absolute; right:2px; top:2px; width:48px; height:48px; border:0; background:none; padding:13px; }
+#bellBtn { position:absolute; right:22px; bottom:136px; width:76px; height:76px; border:0; background:none; padding:0; touch-action:none; }
+#bellBtn svg,#pauseBtn svg,.pad svg { width:100%; height:100%; display:block; }
+.pad { position:absolute; border:0; background:none; padding:0; touch-action:none; }
+#brakeBtn { right:10px; bottom:18px; width:104px; height:104px; }
+#stick { left:0; bottom:0; width:168px; height:168px; }
+#stick svg { position:absolute; left:10px; bottom:14px; width:140px; height:140px; overflow:visible; }
+#leftBtn,#rightBtn { bottom:18px; width:84px; height:104px; } #leftBtn { left:8px; } #rightBtn { left:98px; }
+.pad.down { transform:scale(.93); filter:brightness(1.25); }
+.choice { display:block; width:100%; text-align:left; margin-top:10px; padding:12px 14px; border:2px solid rgba(248,233,200,.4); border-radius:8px; background:none; }
+.choice b { display:block; font-size:19px; } .choice span { font-size:15px; line-height:1.45; } .choice.on { border-color:var(--yellow); background:rgba(242,181,29,.14); }
+#bellBtn.wait { opacity:.55; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="play" hidden>
+    <button id="pauseBtn" aria-label="থামাও"><svg viewBox="0 0 22 22"><path d="M6 3v16M16 3v16" stroke="#F8E9C8" stroke-width="5"/></svg></button>
+    <div class="pad" id="stick" role="application" aria-label="কন্ট্রোলার"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="67" fill="#14313A" fill-opacity=".8" stroke="#F8E9C8" stroke-width="3"/>
+      <path d="M22 58L9 70l13 12zM118 58l13 12-13 12z" fill="#F2B51D"/><path d="M58 22L70 9l12 13z" fill="#3FC19B"/><path d="M58 118l12 13 12-13z" fill="#FF6A4D"/>
+      <g id="knob"><circle cx="70" cy="70" r="31" fill="#D81E5B" stroke="#F8E9C8" stroke-width="4"/><path d="M60 62h20M60 70h20M60 78h20" stroke="#F8E9C8" stroke-width="3" stroke-linecap="round"/></g></svg></div>
+    <button class="pad" id="leftBtn" aria-label="বাঁয়ে"><svg viewBox="0 0 84 104"><rect x="2" y="2" width="80" height="100" rx="14" fill="#14313A" fill-opacity=".88" stroke="#F8E9C8" stroke-width="3"/><path d="M54 28L28 52l26 24z" fill="#F2B51D"/></svg></button>
+    <button class="pad" id="rightBtn" aria-label="ডানে"><svg viewBox="0 0 84 104"><rect x="2" y="2" width="80" height="100" rx="14" fill="#14313A" fill-opacity=".88" stroke="#F8E9C8" stroke-width="3"/><path d="M30 28l26 24-26 24z" fill="#F2B51D"/></svg></button>
+    <button class="pad" id="brakeBtn" aria-label="চলো বা থামো"><svg viewBox="0 0 104 104"><circle id="goDisc" cx="52" cy="52" r="49" fill="#0E8A6D" stroke="#F8E9C8" stroke-width="4"/><text id="goText" x="52" y="61" text-anchor="middle" font-size="27" font-weight="700" fill="#fff">চলো</text></svg></button>
+    <button id="miniBtn" aria-label="ম্যাপ দেখো"></button>
+    <button id="bellBtn" aria-label="বেল বাজাও"><svg viewBox="0 0 84 84">
+      <circle cx="42" cy="42" r="38" fill="#14313A" stroke="#F8E9C8" stroke-width="3"/>
+      <circle id="ringArc" cx="42" cy="42" r="38" fill="none" stroke="#F2B51D" stroke-width="5" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 42 42)"/>
+      <path d="M20 51a22 22 0 0 1 44 0z" fill="#C9D2D0" stroke="#F8E9C8" stroke-width="2"/><path d="M27 46a15 15 0 0 1 11-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="42" cy="26" r="4" fill="#D81E5B"/><path d="M16 55h52" stroke="#F2B51D" stroke-width="5" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="menu" class="screen">
+    <div><h1>রিকশা মামা</h1><p id="menuInfo"></p></div>
+    <div><div class="row"><button class="btn go" id="goBtn">চলো মামা</button><button class="btn" id="shopBtn">গ্যারেজ</button></div>
+    <div class="row"><button class="btn line" id="mapBtn">ম্যাপ</button><button class="btn line" id="ctlBtn">কন্ট্রোল</button><button class="btn line" id="muteBtn"></button></div></div>
+  </div>
+  <div id="mapUi" class="screen" hidden><div class="tin"><h2 id="mapName"></h2><p id="mapInfo"></p>
+    <div class="row"><button class="btn line" id="zoomBtn"></button><button class="btn" id="mapBack">ফেরত</button><button class="btn go" id="mapGo"></button></div></div></div>
+  <div id="panel" class="screen dim" hidden><div class="tin" id="tin"></div></div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="city.js"></script><script src="logic.js"></script><script src="art.js"></script><script src="map.js"></script><script src="sound.js"></script><script src="main.js"></script>
+</body>
+</html>

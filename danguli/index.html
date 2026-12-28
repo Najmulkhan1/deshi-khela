@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ডাংগুলি</title>
+<style>
+:root { --ink:#12302A; --ink2:#214A41; --cream:#FFF6DC; --mustard:#F0C02E; --red:#C8412F; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--cream); font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+#c { display:block; width:100%; height:100%; touch-action:none; }
+h1,h2,p { margin:0; }
+[hidden] { display:none !important; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+#hud { position:absolute; inset:0; pointer-events:none; }
+#bar { display:flex; align-items:center; gap:10px; height:56px; padding:0 12px 0 4px; background:var(--ink); }
+.icon { width:48px; height:48px; display:grid; place-items:center; pointer-events:auto; }
+.icon svg { width:24px; height:24px; display:block; }
+#num { font-size:25px; font-weight:700; line-height:1; white-space:nowrap; }
+#num small { font-size:16px; font-weight:600; color:#A9C3B7; }
+#num.met { color:var(--mustard); }
+#left { display:flex; gap:1px; margin-left:auto; }
+#left canvas { width:24px; height:24px; }
+#gauge { height:5px; background:var(--ink2); }
+#gauge i { display:block; height:100%; width:0; background:var(--mustard); transition:width .3s; }
+#hint { margin:10px 12px 0; padding:8px 14px; text-align:center; font-size:17px; line-height:1.45; background:var(--ink); border-radius:8px; }
+#mult { position:absolute; right:16px; top:43%; font-size:44px; font-weight:800; color:#fff; -webkit-text-stroke:7px var(--ink); paint-order:stroke fill; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; }
+.sheet { background:var(--ink); padding:20px; border-radius:18px 18px 0 0; }
+.sheet h2 { font-size:29px; line-height:1.4; }
+.sheet p { font-size:17px; line-height:1.55; color:#C3D3CA; }
+.dim { background:rgba(10,28,24,.5); }
+h1 { font-family:"Noto Serif Bengali","Noto Sans Bengali","Nirmala UI",serif; font-weight:800; font-size:62px; line-height:1.4; color:var(--mustard); }
+.go { display:block; width:100%; min-height:58px; margin-top:16px; border-radius:10px; background:var(--mustard); color:var(--ink); font-size:21px; font-weight:700; }
+.go:active { background:#FFD95E; }
+.row { display:flex; gap:10px; margin-top:10px; }
+.row button { flex:1; min-height:52px; border-radius:10px; background:var(--ink2); font-size:17px; font-weight:600; }
+.row button:active { background:#2F6357; }
+#grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px; }
+#grid button { height:58px; border-radius:10px; background:var(--ink2); font-size:20px; font-weight:700; line-height:1.1; }
+#grid button:disabled { opacity:.35; cursor:default; }
+#grid button.now { background:var(--mustard); color:var(--ink); }
+#grid small { display:flex; justify-content:center; gap:3px; margin-top:4px; height:7px; }
+#grid small i { width:7px; height:7px; border-radius:50%; background:#4C7469; }
+#grid small i.on { background:var(--mustard); }
+#marks { list-style:none; margin:10px 0 0; padding:0; font-size:18px; }
+#marks li { display:flex; align-items:center; gap:10px; min-height:40px; }
+#marks canvas { width:26px; height:26px; flex:none; }
+#marks li.no { color:#8FAA9F; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="ডাংগুলি খেলার মাঠ"></canvas>
+  <div id="hud" hidden>
+    <div id="bar">
+      <button class="icon" id="pause" aria-label="থামাও"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <span id="num"></span><span id="left" role="img"></span>
+    </div>
+    <div id="gauge"><i id="fill"></i></div>
+    <p id="hint" hidden></p>
+    <div id="mult" hidden></div>
+  </div>
+  <div class="screen" id="menu"><div class="sheet"><h1>ডাংগুলি</h1><p>গুলি তোলো, ঠিক সময়ে মারো, ফিল্ডারদের ফাঁক দিয়ে দূরে পাঠাও।</p>
+    <button class="go" id="play"></button><div class="row"><button id="levels">সব ম্যাচ</button><button class="mute"></button></div></div></div>
+  <div class="screen dim" id="pick" hidden><div class="sheet"><h2>কোন ম্যাচ খেলবে?</h2><div id="grid"></div><div class="row"><button id="back">ফিরে যাও</button></div></div></div>
+  <div class="screen dim" id="paused" hidden><div class="sheet"><h2>খেলা থেমে আছে</h2><button class="go" id="resume">আবার চালাও</button><div class="row"><button id="again">শুরু থেকে</button><button class="mute"></button><button id="quit">মেনু</button></div></div></div>
+  <div class="screen dim" id="end" hidden><div class="sheet"><h2 id="et"></h2><p id="ep"></p><ul id="marks"></ul><button class="go" id="next"></button><div class="row"><button id="redo">আবার খেলো</button><button id="out">মেনু</button></div></div></div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script><script src="art.js"></script><script src="sound.js"></script><script src="main.js"></script>
+</body>
+</html>

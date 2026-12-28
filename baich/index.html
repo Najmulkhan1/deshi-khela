@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>নৌকা বাইচ</title>
+<style>
+:root { --ink:#14292D; --cream:#FFF8E8; --red:#B8262E; --green:#2F6B4F; --gold:#F0B429; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--ink);
+  font-family:"Noto Sans Bengali","Nirmala UI",sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+#stage { position:absolute; inset:0; margin:auto; overflow:hidden; }
+canvas { display:block; width:100%; height:100%; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+#pauseBtn { position:absolute; right:6px; top:6px; width:48px; height:48px; border:0; background:none; padding:12px; }
+#pauseBtn svg { width:100%; height:100%; display:block; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:18px; }
+#menu { justify-content:flex-end; }
+.dim { background:rgba(20,41,45,.62); }
+/* A gamcha: woven check at both ends, plain cloth between. */
+.gamcha { width:100%; max-width:420px; margin:0 auto; background:var(--cream); }
+.gamcha::before,.gamcha::after { content:""; display:block; height:30px; background:
+  repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,248,232,.85) 13px 15px,transparent 15px 20px,rgba(20,60,45,.75) 20px 24px),
+  repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,248,232,.85) 6px 8px,transparent 8px 11px,rgba(20,60,45,.6) 11px 15px),var(--red); }
+.in { padding:14px 18px 18px; }
+h1,h2 { margin:0; font-weight:700; line-height:1.35; }
+h1 { font-size:46px; }
+h2 { font-size:29px; }
+p { margin:2px 0 0; font-size:17px; line-height:1.55; }
+.pick { display:flex; align-items:center; gap:6px; margin:10px -8px 0; }
+.pick > div { flex:1; text-align:center; min-height:112px; }
+.pick b { display:block; font-size:31px; line-height:1.4; }
+.pick span { display:block; font-size:16px; line-height:1.5; }
+.pick button { width:52px; height:72px; border:0; background:none; padding:12px; }
+.pick button:disabled { opacity:.22; cursor:default; }
+.pick svg { width:100%; height:100%; }
+.actions { display:flex; gap:10px; margin-top:14px; }
+.btn { flex:1; min-height:54px; padding:8px 10px; border:2px solid var(--ink); border-radius:6px; font-size:18px; font-weight:700; background:transparent; }
+.btn.main { background:var(--red); border-color:var(--red); color:#fff; flex:1.7; }
+.btn:disabled { opacity:.45; cursor:default; }
+.btn:not(:disabled):active { transform:translateY(2px); }
+ol { list-style:none; margin:10px 0 0; padding:0; font-size:18px; }
+li { display:flex; align-items:center; gap:clamp(6px,2.6vw,12px); padding:7px 6px; font-size:clamp(15.5px,4.6vw,18px); white-space:nowrap; border-bottom:1px solid rgba(20,41,45,.18); }
+li i { width:26px; height:12px; border-radius:50%; }
+li em { margin-left:auto; font-style:normal; }
+li.me { font-weight:700; background:#F7E3B0; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="নদীতে নৌকা বাইচ"></canvas>
+  <button id="pauseBtn" aria-label="থামান" hidden><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke="#14292D" stroke-width="5" stroke-linecap="round"/></svg></button>
+  <div id="menu" class="screen">
+    <div class="gamcha"><div class="in">
+      <h1>নৌকা বাইচ</h1>
+      <p>ঢোলের তালে তালে বৈঠা মারুন। বাঁয়ে চাপলে নৌকা বাঁয়ে যায়, ডানে চাপলে ডানে।</p>
+      <div class="pick">
+        <button id="prevBtn" aria-label="আগের নদী"><svg viewBox="0 0 28 48"><path d="M22 6L6 24l16 18" fill="none" stroke="#14292D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div><b id="pName"></b><span id="pNote"></span><span id="pBest"></span></div>
+        <button id="fwdBtn" aria-label="পরের নদী"><svg viewBox="0 0 28 48"><path d="M6 6l16 18L6 42" fill="none" stroke="#14292D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="actions"><button class="btn" data-sound></button><button class="btn main" id="playBtn"></button></div>
+    </div></div>
+  </div>
+  <div id="paused" class="screen dim" hidden>
+    <div class="gamcha"><div class="in"><h2>খেলা থেমে আছে</h2>
+      <div class="actions"><button class="btn" id="quitBtn">মেনু</button><button class="btn" data-sound></button></div>
+      <div class="actions"><button class="btn" id="retryBtn">আবার</button><button class="btn main" id="resumeBtn">চালিয়ে যান</button></div></div></div>
+  </div>
+  <div id="result" class="screen dim" hidden>
+    <div class="gamcha"><div class="in"><h2 id="resTitle"></h2><p id="resText"></p><ol id="table"></ol>
+      <div class="actions"><button class="btn" id="homeBtn">মেনু</button><button class="btn" id="againBtn">আবার</button><button class="btn main" id="nextBtn">পরের নদী</button></div></div></div>
+  </div>
+</div>
+<script>try { localStorage.getItem('x'); } catch (e) { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: k => k in m ? m[k] : null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } } }); }</script>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
